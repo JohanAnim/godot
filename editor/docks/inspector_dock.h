@@ -145,8 +145,9 @@ protected:
 	void _notification(int p_what);
 
 public:
+	void focus_search();
+	void go_back();
 	static String get_object_display_name(Object *p_object);
-
 	void edit_resource(const Ref<Resource> &p_resource);
 	void open_resource(const String &p_type);
 	void clear();

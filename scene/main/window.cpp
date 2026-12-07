@@ -952,6 +952,14 @@ void Window::_event_callback(DisplayServerEnums::WindowEvent p_event) {
 					}
 				}
 			}
+			// Do NOT call queue_accessibility_update or _accessibility_force_update
+			// here. Doing so causes the screen reader to re-announce the focused
+			// element on every focus change, which reads as the focus "jumping"
+			// to the parent window or a dialog instead of staying where the user
+			// left it. The existing window visibility flow (which calls
+			// _accessibility_notify_enter / _accessibility_force_update when the
+			// window is actually shown) already covers the cases where a forced
+			// update is truly required.
 		} break;
 		case DisplayServerEnums::WINDOW_EVENT_FOCUS_OUT: {
 			focused = false;
@@ -960,6 +968,7 @@ void Window::_event_callback(DisplayServerEnums::WindowEvent p_event) {
 			}
 			_propagate_window_notification(this, NOTIFICATION_WM_WINDOW_FOCUS_OUT);
 			emit_signal(SceneStringName(focus_exited));
+			// Same reasoning as FOCUS_IN: do not force an accessibility update here.
 		} break;
 		case DisplayServerEnums::WINDOW_EVENT_CLOSE_REQUEST: {
 			if (exclusive_child != nullptr) {
@@ -1078,6 +1087,10 @@ void Window::set_visible(bool p_visible) {
 
 	// Stop any queued resizing, as the window will be resized right now.
 	updating_child_controls = false;
+
+	if (transient_parent && !visible) {
+		_set_transient_exclusive_child(true);
+	}
 
 	Viewport *embedder_vp = get_embedder();
 
@@ -1211,6 +1224,9 @@ void Window::_make_transient() {
 }
 
 void Window::_set_transient_exclusive_child(bool p_clear_invalid) {
+	if (!transient_parent) {
+		return;
+	}
 	if (exclusive && visible && is_inside_tree()) {
 		if (!is_in_edited_scene_root()) {
 			// Transient parent has another exclusive child.
@@ -1671,13 +1687,21 @@ void Window::_notification(int p_what) {
 
 				if (accessibility_announcement_element.is_null()) {
 					accessibility_announcement_element = AccessibilityServer::get_singleton()->create_sub_element(ae, AccessibilityServerEnums::AccessibilityRole::ROLE_STATIC_TEXT);
+					AccessibilityServer::get_singleton()->update_set_live(accessibility_announcement_element, AccessibilityServerEnums::AccessibilityLiveMode::LIVE_ASSERTIVE);
+					AccessibilityServer::get_singleton()->update_set_bounds(accessibility_announcement_element, Rect2(0, 0, 1, 1));
 				}
 
-				if (announcement.is_empty()) {
-					AccessibilityServer::get_singleton()->update_set_live(accessibility_announcement_element, AccessibilityServerEnums::AccessibilityLiveMode::LIVE_OFF);
-				} else {
-					AccessibilityServer::get_singleton()->update_set_name(accessibility_announcement_element, announcement);
-					AccessibilityServer::get_singleton()->update_set_live(accessibility_announcement_element, AccessibilityServerEnums::AccessibilityLiveMode::LIVE_ASSERTIVE);
+				if (!announcement.is_empty()) {
+					static bool toggle_space = false;
+					String to_speak = announcement;
+					if (toggle_space) {
+						to_speak += String::utf8("\xe2\x80\x8b"); // UTF-8 Zero-Width Space
+					}
+					toggle_space = !toggle_space;
+
+					AccessibilityServer::get_singleton()->update_set_name(accessibility_announcement_element, to_speak);
+					AccessibilityServer::get_singleton()->update_set_value(accessibility_announcement_element, to_speak);
+					announcement = String();
 				}
 			}
 		} break;
