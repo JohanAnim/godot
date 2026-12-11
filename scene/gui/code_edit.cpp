@@ -106,6 +106,9 @@ void CodeEdit::_notification(int p_what) {
 
 			bool draw_code_completion = code_completion_active && !code_completion_options.is_empty();
 			if (draw_code_completion && code_completion_current_selected >= 0 && code_completion_current_selected < code_completion_options.size()) {
+				AccessibilityServer::get_singleton()->update_set_auto_complete(ae, 2);
+				AccessibilityServer::get_singleton()->update_add_related_controls(ae, code_completion_ac_root_element);
+				AccessibilityServer::get_singleton()->update_set_popup_for(code_completion_ac_root_element, ae);
 				int options_count = code_completion_options.size();
 				int row_height = get_line_height();
 				const bool draw_code_hint = !code_hint.is_empty();
@@ -212,6 +215,7 @@ void CodeEdit::_notification(int p_what) {
 					AccessibilityServer::get_singleton()->update_set_bounds(item, Rect2(code_completion_rect.position.x, code_completion_rect.position.y + row_height * i, code_completion_rect.size.x, row_height));
 				}
 			} else {
+				AccessibilityServer::get_singleton()->update_set_auto_complete(ae, 0);
 				AccessibilityServer::get_singleton()->update_set_flag(code_completion_ac_root_element, AccessibilityServerEnums::AccessibilityFlags::FLAG_HIDDEN, true);
 				AccessibilityServer::get_singleton()->update_set_list_item_count(code_completion_ac_root_element, 0);
 				AccessibilityServer::get_singleton()->update_set_bounds(code_completion_ac_root_element, Rect2(0, 0, 1, 1));

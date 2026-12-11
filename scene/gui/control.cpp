@@ -5099,6 +5099,17 @@ void Control::_notification(int p_notification) {
 			if (data.accessibility_state_multiselectable) {
 				AccessibilityServer::get_singleton()->update_set_flag(ae, AccessibilityServerEnums::AccessibilityFlags::FLAG_MULTISELECTABLE, true);
 			}
+			if (data.accessibility_state_current > 0) {
+				// Map Control's enum (1=Step, 2=Location, 3=Date, 4=Time, 5=True) to AccessKit's (1=False, 2=True, 3=Page, 4=Step, 5=Location, 6=Date, 7=Time).
+				static const int current_map[] = { 0, 4, 5, 6, 7, 2 };
+				int mapped = (data.accessibility_state_current < 6) ? current_map[data.accessibility_state_current] : 0;
+				if (mapped > 0) {
+					AccessibilityServer::get_singleton()->update_set_aria_current(ae, mapped);
+				}
+			}
+			if (data.accessibility_state_autocomplete > 0) {
+				AccessibilityServer::get_singleton()->update_set_auto_complete(ae, data.accessibility_state_autocomplete);
+			}
 
 			if (_is_focusable()) {
 				AccessibilityServer::get_singleton()->update_add_action(ae, AccessibilityServerEnums::AccessibilityAction::ACTION_FOCUS, callable_mp(this, &Control::_accessibility_action_foucs));

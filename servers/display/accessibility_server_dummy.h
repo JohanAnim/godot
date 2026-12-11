@@ -92,7 +92,12 @@ public:
 	virtual void update_set_member_of(const RID &p_id, const RID &p_group_id) override {}
 	virtual void update_set_in_page_link_target(const RID &p_id, const RID &p_other_id) override {}
 	virtual void update_set_error_message(const RID &p_id, const RID &p_other_id) override {}
+	virtual void update_set_popup_for(const RID &p_id, const RID &p_other_id) override {}
 	virtual void update_set_live(const RID &p_id, AccessibilityServerEnums::AccessibilityLiveMode p_live) override {}
+	virtual void update_set_invalid(const RID &p_id, int p_invalid) override {}
+	virtual void update_set_auto_complete(const RID &p_id, int p_auto_complete) override {}
+	virtual void update_set_aria_current(const RID &p_id, int p_current) override {}
+	virtual void update_set_sort_direction(const RID &p_id, int p_sort) override {}
 	virtual void update_add_action(const RID &p_id, AccessibilityServerEnums::AccessibilityAction p_action, const Callable &p_callable) override {}
 	virtual void update_add_custom_action(const RID &p_id, int p_action_id, const String &p_action_description) override {}
 	virtual void update_set_table_row_count(const RID &p_id, int p_count) override {}

@@ -708,6 +708,7 @@ void TabBar::_notification(int p_what) {
 					AccessibilityServer::get_singleton()->update_set_list_item_count(item.accessibility_item_element, tabs.size());
 					AccessibilityServer::get_singleton()->update_set_name(item.accessibility_item_element, atr(item.text));
 					AccessibilityServer::get_singleton()->update_set_list_item_selected(item.accessibility_item_element, i == current);
+					AccessibilityServer::get_singleton()->update_set_aria_current(item.accessibility_item_element, i == current ? 2 : 0);
 					AccessibilityServer::get_singleton()->update_set_flag(item.accessibility_item_element, AccessibilityServerEnums::AccessibilityFlags::FLAG_DISABLED, item.disabled);
 					AccessibilityServer::get_singleton()->update_set_flag(item.accessibility_item_element, AccessibilityServerEnums::AccessibilityFlags::FLAG_HIDDEN, item.hidden);
 					AccessibilityServer::get_singleton()->update_set_tooltip(item.accessibility_item_element, atr(item.tooltip));

@@ -795,6 +795,11 @@ void TextEdit::_notification(int p_what) {
 				text.update_accessibility(i, ae);
 				const Ref<TextParagraph> &ac_buf = text.get_line_data(i);
 				const Vector<RID> &text_aes = text.get_accessibility_elements(i);
+				bool has_search_match = false;
+				if (!search_text.is_empty()) {
+					const String &line_str = text[i];
+					has_search_match = (search_flags & SEARCH_MATCH_CASE) ? (line_str.find(search_text) != -1) : (line_str.findn(search_text) != -1);
+				}
 				int first_indent_line = 0;
 				float indent_ofs = 0.0;
 				if (text.is_indent_wrapped_lines()) {
@@ -817,6 +822,7 @@ void TextEdit::_notification(int p_what) {
 					}
 
 					AccessibilityServer::get_singleton()->update_set_flag(text_aes[j], AccessibilityServerEnums::AccessibilityFlags::FLAG_HIDDEN, _is_line_hidden(i));
+					AccessibilityServer::get_singleton()->update_set_flag(text_aes[j], AccessibilityServerEnums::AccessibilityFlags::FLAG_SEARCH_MATCH, has_search_match);
 					Transform2D tr;
 					tr.set_origin(Point2(char_margin, text_off_y));
 					AccessibilityServer::get_singleton()->update_set_transform(text_aes[j], tr);

@@ -431,6 +431,11 @@ Control *EditorToaster::popup(Control *p_control, Severity p_severity, double p_
 		toast.duration = -1.0;
 	}
 	toast.popped = true;
+	panel->set_accessibility_role(p_severity == SEVERITY_ERROR ? AccessibilityServerEnums::ROLE_ALERT : AccessibilityServerEnums::ROLE_STATUS);
+	panel->set_accessibility_live(p_severity == SEVERITY_ERROR ? AccessibilityServerEnums::LIVE_ASSERTIVE : AccessibilityServerEnums::LIVE_POLITE);
+	if (toast.message_label) {
+		toast.message_label->set_accessibility_live(p_severity == SEVERITY_ERROR ? AccessibilityServerEnums::LIVE_ASSERTIVE : AccessibilityServerEnums::LIVE_POLITE);
+	}
 	vbox_container->add_child(panel);
 	_auto_hide_or_free_toasts();
 	_update_vbox_position();

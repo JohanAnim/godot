@@ -1018,6 +1018,9 @@ accesskit_tree_update *AccessibilityServerAccessKit::_accessibility_build_tree_u
 						case AccessibilityElement::RELATION_ERROR_MESSAGE:
 							accesskit_node_set_error_message(ae->node, rel_id);
 							break;
+						case AccessibilityElement::RELATION_POPUP_FOR:
+							accesskit_node_set_popup_for(ae->node, rel_id);
+							break;
 					}
 				}
 			}
@@ -1188,6 +1191,30 @@ _FORCE_INLINE_ void AccessibilityServerAccessKit::_ensure_node(const RID &p_id, 
 		}
 		if (p_ae->flags & (1ULL << (uint64_t)AccessibilityServerEnums::AccessibilityFlags::FLAG_CLIPS_CHILDREN)) {
 			accesskit_node_set_clips_children(p_ae->node);
+		}
+		if (p_ae->flags & (1ULL << (uint64_t)AccessibilityServerEnums::AccessibilityFlags::FLAG_LIVE_ATOMIC)) {
+			accesskit_node_set_live_atomic(p_ae->node);
+		}
+		if (p_ae->flags & (1ULL << (uint64_t)AccessibilityServerEnums::AccessibilityFlags::FLAG_SPELLING_ERROR)) {
+			accesskit_node_set_is_spelling_error(p_ae->node);
+		}
+		if (p_ae->flags & (1ULL << (uint64_t)AccessibilityServerEnums::AccessibilityFlags::FLAG_GRAMMAR_ERROR)) {
+			accesskit_node_set_is_grammar_error(p_ae->node);
+		}
+		if (p_ae->flags & (1ULL << (uint64_t)AccessibilityServerEnums::AccessibilityFlags::FLAG_SEARCH_MATCH)) {
+			accesskit_node_set_is_search_match(p_ae->node);
+		}
+		if (p_ae->invalid_state > 0 && p_ae->invalid_state <= 3) {
+			accesskit_node_set_invalid(p_ae->node, (accesskit_invalid)(p_ae->invalid_state - 1));
+		}
+		if (p_ae->auto_complete_state > 0 && p_ae->auto_complete_state <= 3) {
+			accesskit_node_set_auto_complete(p_ae->node, (accesskit_auto_complete)(p_ae->auto_complete_state - 1));
+		}
+		if (p_ae->aria_current_state > 0 && p_ae->aria_current_state <= 7) {
+			accesskit_node_set_aria_current(p_ae->node, (accesskit_aria_current)(p_ae->aria_current_state - 1));
+		}
+		if (p_ae->sort_direction_state > 0 && p_ae->sort_direction_state <= 3) {
+			accesskit_node_set_sort_direction(p_ae->node, (accesskit_sort_direction)(p_ae->sort_direction_state - 1));
 		}
 
 		if (p_ae->value.get_type() == Variant::STRING) {
@@ -1697,6 +1724,23 @@ void AccessibilityServerAccessKit::update_set_error_message(const RID &p_id, con
 	ae->relations.push_back({ AccessibilityElement::RELATION_ERROR_MESSAGE, p_other_id });
 }
 
+void AccessibilityServerAccessKit::update_set_popup_for(const RID &p_id, const RID &p_other_id) {
+	ERR_FAIL_COND_MSG(!in_accessibility_update, "Accessibility updates are only allowed inside the NOTIFICATION_ACCESSIBILITY_UPDATE notification.");
+
+	AccessibilityElement *ae = rid_owner.get_or_null(p_id);
+	if (!ae) {
+		return;
+	}
+	AccessibilityElement *other_ae = rid_owner.get_or_null(p_other_id);
+	if (!other_ae) {
+		return;
+	}
+	ERR_FAIL_COND(other_ae->window_id != ae->window_id);
+	_ensure_node(p_id, ae);
+
+	ae->relations.push_back({ AccessibilityElement::RELATION_POPUP_FOR, p_other_id });
+}
+
 void AccessibilityServerAccessKit::update_set_live(const RID &p_id, AccessibilityServerEnums::AccessibilityLiveMode p_live) {
 	ERR_FAIL_COND_MSG(!in_accessibility_update, "Accessibility updates are only allowed inside the NOTIFICATION_ACCESSIBILITY_UPDATE notification.");
 
@@ -1714,6 +1758,62 @@ void AccessibilityServerAccessKit::update_set_live(const RID &p_id, Accessibilit
 		case AccessibilityServerEnums::AccessibilityLiveMode::LIVE_ASSERTIVE: {
 			accesskit_node_set_live(ae->node, ACCESSKIT_LIVE_ASSERTIVE);
 		} break;
+	}
+}
+
+void AccessibilityServerAccessKit::update_set_invalid(const RID &p_id, int p_invalid) {
+	ERR_FAIL_COND_MSG(!in_accessibility_update, "Accessibility updates are only allowed inside the NOTIFICATION_ACCESSIBILITY_UPDATE notification.");
+
+	AccessibilityElement *ae = rid_owner.get_or_null(p_id);
+	ERR_FAIL_NULL(ae);
+	_ensure_node(p_id, ae);
+	ae->invalid_state = p_invalid;
+	if (p_invalid > 0 && p_invalid <= 3) {
+		accesskit_node_set_invalid(ae->node, (accesskit_invalid)(p_invalid - 1));
+	} else {
+		accesskit_node_clear_invalid(ae->node);
+	}
+}
+
+void AccessibilityServerAccessKit::update_set_auto_complete(const RID &p_id, int p_auto_complete) {
+	ERR_FAIL_COND_MSG(!in_accessibility_update, "Accessibility updates are only allowed inside the NOTIFICATION_ACCESSIBILITY_UPDATE notification.");
+
+	AccessibilityElement *ae = rid_owner.get_or_null(p_id);
+	ERR_FAIL_NULL(ae);
+	_ensure_node(p_id, ae);
+	ae->auto_complete_state = p_auto_complete;
+	if (p_auto_complete > 0 && p_auto_complete <= 3) {
+		accesskit_node_set_auto_complete(ae->node, (accesskit_auto_complete)(p_auto_complete - 1));
+	} else {
+		accesskit_node_clear_auto_complete(ae->node);
+	}
+}
+
+void AccessibilityServerAccessKit::update_set_aria_current(const RID &p_id, int p_current) {
+	ERR_FAIL_COND_MSG(!in_accessibility_update, "Accessibility updates are only allowed inside the NOTIFICATION_ACCESSIBILITY_UPDATE notification.");
+
+	AccessibilityElement *ae = rid_owner.get_or_null(p_id);
+	ERR_FAIL_NULL(ae);
+	_ensure_node(p_id, ae);
+	ae->aria_current_state = p_current;
+	if (p_current > 0 && p_current <= 7) {
+		accesskit_node_set_aria_current(ae->node, (accesskit_aria_current)(p_current - 1));
+	} else {
+		accesskit_node_clear_aria_current(ae->node);
+	}
+}
+
+void AccessibilityServerAccessKit::update_set_sort_direction(const RID &p_id, int p_sort) {
+	ERR_FAIL_COND_MSG(!in_accessibility_update, "Accessibility updates are only allowed inside the NOTIFICATION_ACCESSIBILITY_UPDATE notification.");
+
+	AccessibilityElement *ae = rid_owner.get_or_null(p_id);
+	ERR_FAIL_NULL(ae);
+	_ensure_node(p_id, ae);
+	ae->sort_direction_state = p_sort;
+	if (p_sort > 0 && p_sort <= 3) {
+		accesskit_node_set_sort_direction(ae->node, (accesskit_sort_direction)(p_sort - 1));
+	} else {
+		accesskit_node_clear_sort_direction(ae->node);
 	}
 }
 
@@ -2242,6 +2342,34 @@ void AccessibilityServerAccessKit::update_set_flag(const RID &p_id, Accessibilit
 				accesskit_node_set_clips_children(ae->node);
 			} else {
 				accesskit_node_clear_clips_children(ae->node);
+			}
+		} break;
+		case AccessibilityServerEnums::AccessibilityFlags::FLAG_LIVE_ATOMIC: {
+			if (p_value) {
+				accesskit_node_set_live_atomic(ae->node);
+			} else {
+				accesskit_node_clear_live_atomic(ae->node);
+			}
+		} break;
+		case AccessibilityServerEnums::AccessibilityFlags::FLAG_SPELLING_ERROR: {
+			if (p_value) {
+				accesskit_node_set_is_spelling_error(ae->node);
+			} else {
+				accesskit_node_clear_is_spelling_error(ae->node);
+			}
+		} break;
+		case AccessibilityServerEnums::AccessibilityFlags::FLAG_GRAMMAR_ERROR: {
+			if (p_value) {
+				accesskit_node_set_is_grammar_error(ae->node);
+			} else {
+				accesskit_node_clear_is_grammar_error(ae->node);
+			}
+		} break;
+		case AccessibilityServerEnums::AccessibilityFlags::FLAG_SEARCH_MATCH: {
+			if (p_value) {
+				accesskit_node_set_is_search_match(ae->node);
+			} else {
+				accesskit_node_clear_is_search_match(ae->node);
 			}
 		} break;
 	}

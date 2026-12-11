@@ -323,6 +323,10 @@ void AccessibilityServer::_bind_methods() {
 	BIND_ENUM_CONSTANT(AccessibilityServerEnums::FLAG_READONLY);
 	BIND_ENUM_CONSTANT(AccessibilityServerEnums::FLAG_DISABLED);
 	BIND_ENUM_CONSTANT(AccessibilityServerEnums::FLAG_CLIPS_CHILDREN);
+	BIND_ENUM_CONSTANT(AccessibilityServerEnums::FLAG_LIVE_ATOMIC);
+	BIND_ENUM_CONSTANT(AccessibilityServerEnums::FLAG_SPELLING_ERROR);
+	BIND_ENUM_CONSTANT(AccessibilityServerEnums::FLAG_GRAMMAR_ERROR);
+	BIND_ENUM_CONSTANT(AccessibilityServerEnums::FLAG_SEARCH_MATCH);
 
 	BIND_ENUM_CONSTANT(AccessibilityServerEnums::ACTION_CLICK);
 	BIND_ENUM_CONSTANT(AccessibilityServerEnums::ACTION_FOCUS);

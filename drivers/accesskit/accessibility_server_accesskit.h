@@ -56,6 +56,7 @@ class AccessibilityServerAccessKit : public AccessibilityServer {
 			RELATION_MEMBER_OF,
 			RELATION_IN_PAGE_LINK_TARGET,
 			RELATION_ERROR_MESSAGE,
+			RELATION_POPUP_FOR,
 		};
 		struct Relation {
 			RelationType type;
@@ -88,6 +89,10 @@ class AccessibilityServerAccessKit : public AccessibilityServer {
 		int level = 0;
 		int checked_state = 0; // 0=none, 1=false, 2=true, 3=mixed
 		int selected_state = 0; // 0=none, 1=false, 2=true
+		int invalid_state = 0; // 0=none, 1=true, 2=grammar, 3=spelling
+		int auto_complete_state = 0; // 0=none, 1=inline, 2=list, 3=both
+		int aria_current_state = 0; // 0=none, 1..7 -> accesskit_aria_current + 1
+		int sort_direction_state = 0; // 0=none, 1=asc, 2=desc, 3=other
 		String description;
 		String tooltip;
 		String placeholder;
@@ -227,7 +232,12 @@ public:
 	void update_set_member_of(const RID &p_id, const RID &p_group_id) override;
 	void update_set_in_page_link_target(const RID &p_id, const RID &p_other_id) override;
 	void update_set_error_message(const RID &p_id, const RID &p_other_id) override;
+	void update_set_popup_for(const RID &p_id, const RID &p_other_id) override;
 	void update_set_live(const RID &p_id, AccessibilityServerEnums::AccessibilityLiveMode p_live) override;
+	void update_set_invalid(const RID &p_id, int p_invalid) override;
+	void update_set_auto_complete(const RID &p_id, int p_auto_complete) override;
+	void update_set_aria_current(const RID &p_id, int p_current) override;
+	void update_set_sort_direction(const RID &p_id, int p_sort) override;
 	void update_add_action(const RID &p_id, AccessibilityServerEnums::AccessibilityAction p_action, const Callable &p_callable) override;
 	void update_add_custom_action(const RID &p_id, int p_action_id, const String &p_action_description) override;
 	void update_set_table_row_count(const RID &p_id, int p_count) override;

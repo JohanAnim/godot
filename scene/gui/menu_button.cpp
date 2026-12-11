@@ -161,6 +161,8 @@ void MenuButton::_notification(int p_what) {
 				if (is_open) {
 					popup->set_accessibility_name(get_text());
 					AccessibilityServer::get_singleton()->element_set_parent(popup->get_accessibility_element(), ae);
+					AccessibilityServer::get_singleton()->update_add_related_controls(ae, popup->get_accessibility_element());
+					AccessibilityServer::get_singleton()->update_set_popup_for(popup->get_accessibility_element(), ae);
 				} else {
 					AccessibilityServer::get_singleton()->element_set_parent(popup->get_accessibility_element(), RID());
 				}

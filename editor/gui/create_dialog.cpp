@@ -1038,6 +1038,8 @@ CreateDialog::CreateDialog() {
 
 	search_box = memnew(FilterLineEdit);
 	search_box->set_accessibility_name(TTRC("Search"));
+	search_box->set_accessibility_role(AccessibilityServerEnums::ROLE_SEARCH_INPUT);
+	search_box->set_accessibility_state_autocomplete(2);
 	search_box->set_h_size_flags(Control::SIZE_EXPAND_FILL);
 	search_box->connect(SceneStringName(text_changed), callable_mp(this, &CreateDialog::_text_changed));
 
@@ -1045,6 +1047,7 @@ CreateDialog::CreateDialog() {
 	search_hb->add_child(search_box);
 
 	favorite = memnew(Button);
+	favorite->set_accessibility_name(TTRC("Favorite"));
 	favorite->set_toggle_mode(true);
 	favorite->set_tooltip_text(TTR("(Un)favorite selected item."));
 	favorite->connect(SceneStringName(pressed), callable_mp(this, &CreateDialog::_favorite_toggled));
